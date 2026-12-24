@@ -41,11 +41,14 @@ def gerar_pdf_cliente(dados: Dict, caminho_saida: Optional[Path] = None) -> Path
         spaceAfter=8,
     )
 
-    conteudo = [
-        Paragraph(f"Horizon - Apt {dados.get('numero_apto') or 'Sem número'}", titulo),
-        Spacer(1, 4 * mm),
-        Paragraph("Entrada de dados", estilos["Heading2"]),
-    ]
+    titulo_apartamento = str(dados.get("titulo") or "").strip()
+    conteudo = []
+    if titulo_apartamento:
+        conteudo.extend([
+            Paragraph(titulo_apartamento, titulo),
+            Spacer(1, 4 * mm),
+        ])
+    conteudo.append(Paragraph("Entrada de dados", estilos["Heading2"]))
 
     entradas = [
         ["Item", "Valor"],
@@ -55,7 +58,7 @@ def gerar_pdf_cliente(dados: Dict, caminho_saida: Optional[Path] = None) -> Path
         ["Morar Bem", formatar_reais(dados["morar_bem"])],
         ["Saldo", formatar_reais(dados["saldo"])],
         ["Sinal", formatar_reais(dados["sinal"])],
-        [f"Sinal - 2 intercaladas fixas", formatar_reais(dados["valor_intercalada"])],
+        [f"2 intercaladas fixas", formatar_reais(dados["valor_intercalada"])],
         ["Total do sinal", formatar_reais(dados["sinal"])],
         [f"Chave - {dados['qtd_chaves']} parcela(s)", formatar_reais(dados["valor_chave"])],
         [f"Parcelamento - {dados['qtd_parcelas']} parcela(s)", formatar_reais(dados["valor_a_parcelar"])],
@@ -83,7 +86,7 @@ def gerar_pdf_cliente(dados: Dict, caminho_saida: Optional[Path] = None) -> Path
         ["Total das parcelas", formatar_reais(dados["total_parcelas"])],
         ["Pré-chaves", formatar_reais(dados["pre_chaves"])],
         ["Total calculado da entrada", formatar_reais(dados["total_entrada"])],
-        ["Saída de dados (Apartamento - Financiamento - Subsídio - Morar Bem)", formatar_reais(dados["saida_de_dados"])],
+        ["Saída de dados", formatar_reais(dados["saida_de_dados"])],
         ["Comissão da imobiliária (4%)", formatar_reais(dados["comissao_imobiliaria"])],
     ]
 

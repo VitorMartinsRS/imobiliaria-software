@@ -6,8 +6,8 @@ import streamlit as st
 from extrator_universal import extrair_pdf_universal
 from exportador_pdf import gerar_pdf_cliente
 
-st.set_page_config(page_title="Leitor PDF → Planilha → Dashboard", layout="wide")
-st.title("Leitor Universal de PDF → Excel → Dashboard")
+st.set_page_config(page_title="Leitor PDF → Planilha → Dashboard → Calculadora", layout="wide")
+st.title("Calculo de Parcelamento de Apartamento")
 
 uploaded_pdf = st.file_uploader("Envie qualquer arquivo PDF", type=["pdf"])
 xlsx_existente = st.file_uploader("Ou envie um Excel já extraído (.xlsx)", type=["xlsx"])
@@ -46,22 +46,22 @@ elif xlsx_existente is not None:
 if df is None or df.empty:
     df = pd.DataFrame()
     campos_pdf = {}
-    valor_apartamento_default = 255230.0
-    valor_financiamento_default = 146758.0
-    valor_subsidio_default = 13593.0
-    valor_morar_bem_default = 20000.0
-    valor_saldo_default = 68890.0
-    valor_sinal_default = 23833.0
-    titulo_apartamento = "Horizon - Apt 407"
-    numero_apto_pdf = "407"
-    valor_parcela_pdf = 888.35
-    total_parcelas_pdf = 34645.65
-    quantidade_parcelas_pdf = "39"
-    valor_intercalada_pdf = 2800.0
-    total_intercaladas_pdf = 5600.0
-    quantidade_intercaladas_pdf = "2"
-    valor_total_pdf = 68890.0
-    valor_chave_pdf = 2800.0
+    valor_apartamento_default = 0.0
+    valor_financiamento_default = 0.0
+    valor_subsidio_default = 0.0
+    valor_morar_bem_default = 0.0
+    valor_saldo_default = 0.0
+    valor_sinal_default = 0.0
+    titulo_apartamento = ""
+    numero_apto_pdf = ""
+    valor_parcela_pdf = 0.0
+    total_parcelas_pdf = 0.0
+    quantidade_parcelas_pdf = 1
+    valor_intercalada_pdf = 0.0
+    total_intercaladas_pdf = 0.0
+    quantidade_intercaladas_pdf = 1
+    valor_total_pdf = 0.0
+    valor_chave_pdf = 0.0
 
 # Filtros dinâmicos baseados nas colunas encontradas
 colunas_texto = [c for c in df.columns if df[c].dtype == "object"]
@@ -122,7 +122,7 @@ if uploaded_pdf is not None:
     quantidade_intercaladas_pdf = campos_pdf.get("quantidade_intercaladas")
     valor_total_pdf = campos_pdf.get("valor_total") or 0.0
     valor_chave_pdf = campos_pdf.get("valor_chave") or 2800.0
-else:
+elif xlsx_existente is not None:
     valor_apartamento_default = 255230.0
     valor_financiamento_default = 146758.0
     valor_subsidio_default = 13593.0
@@ -144,6 +144,11 @@ if titulo_apartamento:
     st.caption(titulo_apartamento)
 
 st.markdown("### Entrada de dados")
+titulo_apartamento = st.text_input(
+    "Título do apartamento",
+    value=str(titulo_apartamento or ""),
+)
+
 col_identificacao, col_financiamento, col_subsidio = st.columns(3)
 numero_apto = col_identificacao.text_input("Número do apartamento", value=numero_apto_pdf)
 valor_financiamento = col_financiamento.number_input(
@@ -239,6 +244,7 @@ saida_saldo.metric("Saída de dados", formatar_reais(saida_de_dados))
 
 st.markdown("### Exportar para o cliente")
 dados_pdf = {
+    "titulo": titulo_apartamento,
     "numero_apto": numero_apto,
     "valor_apartamento": valor_apartamento,
     "financiamento": valor_financiamento,
