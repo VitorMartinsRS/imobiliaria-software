@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#193e32">
+    <title>Propostas imobiliárias</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio" aria-label="Início">
+        <span class="brand-mark">I</span>
+        <span>IMÓVEIS <small>GESTÃO DE PROPOSTAS</small></span>
+      </a>
+      <div class="topbar-status"><span class="status-dot"></span> Ambiente local</div>
+    </header>
+
+    <main id="inicio" class="page-shell">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow">COMERCIAL / SIMULADOR</p>
+          <h1>Proposta imobiliária</h1>
+          <p class="intro">Organize os valores do imóvel e monte uma condição de pagamento clara para o cliente.</p>
+        </div>
+        <button id="download-pdf" class="button button-primary" type="button">
+          <span aria-hidden="true">↓</span> Gerar proposta PDF
+        </button>
+      </section>
+
+      <section class="upload-section" aria-labelledby="upload-title">
+        <div class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">IMPORTAR DADOS</p>
+            <h2 id="upload-title">Comece por um documento</h2>
+          </div>
+          <a id="download-xlsx" class="text-link is-hidden" href="#" download>Baixar planilha extraída <span aria-hidden="true">↗</span></a>
+        </div>
+        <label id="drop-area" class="drop-area" for="file-input">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="drop-copy"><strong>Solte um arquivo aqui</strong><span>ou selecione um PDF ou Excel (.xlsx)</span></span>
+          <span class="button button-secondary">Escolher arquivo</span>
+          <input id="file-input" type="file" accept=".pdf,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </label>
+        <div id="upload-status" class="notice" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="data-section" aria-labelledby="property-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">01 / IDENTIFICAÇÃO</p>
+            <h2 id="property-title">Dados do imóvel</h2>
+          </div>
+        </div>
+        <div class="form-grid identity-grid">
+          <label class="field field-wide">Título da proposta<input id="titulo" type="text" placeholder="Ex.: Horizon · apartamento 407"></label>
+          <label class="field">Número do apartamento<input id="numero_apto" type="text" placeholder="Ex.: 407"></label>
+          <label class="field">Valor do apartamento<input id="valor_apartamento" type="number" min="0" step="100" value="0"></label>
+          <label class="field">Financiamento<input id="financiamento" type="number" min="0" step="100" value="0"></label>
+          <label class="field">Subsídio<input id="subsidio" type="number" min="0" step="100" value="0"></label>
+          <label class="field">Morar Bem<input id="morar_bem" type="number" min="0" step="100" value="0"></label>
+          <label class="field">Saldo informado<input id="saldo" type="number" min="0" step="100" value="0"></label>
+          <label class="field">Sinal<input id="sinal" type="number" min="0" step="100" value="0"></label>
+        </div>
+      </section>
+
+      <section class="data-section payment-section" aria-labelledby="payment-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / CONDIÇÃO DE PAGAMENTO</p>
+            <h2 id="payment-title">Parcelamento</h2>
+          </div>
+        </div>
+        <div class="payment-grid">
+          <div class="payment-group">
+            <div class="group-title"><h3>Intercaladas</h3><span>2 parcelas</span></div>
+            <label class="field">Valor de cada intercalada<input id="valor_intercalada" type="number" min="0" step="100" value="0"></label>
+            <p class="calculated-line">Total das intercaladas <strong id="total_intercaladas">R$ 0,00</strong></p>
+          </div>
+          <div class="payment-group">
+            <div class="group-title"><h3>Chaves</h3><span>ENTREGA</span></div>
+            <div class="form-grid two-fields">
+              <label class="field">Quantidade<input id="qtd_chaves" type="number" min="1" step="1" value="1"></label>
+              <label class="field">Valor por chave<input id="valor_chave" type="number" min="0" step="100" value="0"></label>
+            </div>
+            <p class="calculated-line">Total das chaves <strong id="total_chaves">R$ 0,00</strong></p>
+          </div>
+          <div class="payment-group">
+            <div class="group-title"><h3>Parcelas</h3><span>PARCELAMENTO DIRETO</span></div>
+            <div class="form-grid two-fields">
+              <label class="field">Quantidade<input id="qtd_parcelas" type="number" min="1" step="1" value="1"></label>
+              <label class="field">Total a parcelar<input id="valor_a_parcelar" type="number" min="0" step="100" value="0"></label>
+            </div>
+            <p class="calculated-line">Valor de cada parcela <strong id="valor_parcela">R$ 0,00</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">03 / RESUMO</p>
+            <h2 id="results-title">Visão da proposta</h2>
+          </div>
+        </div>
+        <div class="result-strip">
+          <div class="result-item result-primary"><span>Total calculado da entrada</span><strong id="total_entrada">R$ 0,00</strong></div>
+          <div class="result-item"><span>Pré-chaves</span><strong id="pre_chaves">R$ 0,00</strong></div>
+          <div class="result-item"><span>Saída de dados</span><strong id="saida_de_dados">R$ 0,00</strong></div>
+          <div class="result-item"><span>Comissão imobiliária · 4%</span><strong id="comissao">R$ 0,00</strong></div>
+          <div class="result-item"><span>Saldo após comissão</span><strong id="liquido">R$ 0,00</strong></div>
+        </div>
+      </section>
+
+      <section class="extraction-section" aria-labelledby="extraction-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">04 / DOCUMENTO</p>
+            <h2 id="extraction-title">Dados extraídos</h2>
+          </div>
+          <div id="data-count" class="data-count">Nenhum arquivo importado</div>
+        </div>
+        <div class="data-controls">
+          <label class="field">Filtrar coluna<select id="filter-column" disabled><option value="">Sem filtro</option></select></label>
+          <label class="field">Valor<select id="filter-value" disabled><option value="">Todos</option></select></label>
+          <label class="field">Agrupar por<select id="chart-column" disabled><option value="">Selecione uma coluna</option></select></label>
+          <label class="field">Somar coluna<select id="metric-column" disabled><option value="">Selecione uma métrica</option></select></label>
+        </div>
+        <div id="chart" class="chart" aria-label="Gráfico dos dados extraídos"></div>
+        <div class="table-wrap">
+          <table id="data-table">
+            <thead><tr><th>Prévia</th></tr></thead>
+            <tbody><tr><td class="empty-cell">Importe um PDF ou Excel para visualizar os dados.</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <footer class="page-footer"><span>IMÓVEIS / PROPOSTAS</span><span>Processamento temporário · não envie documentos confidenciais</span></footer>
+    </main>
+    <div id="toast" class="toast" role="alert" aria-live="assertive"></div>
+  </body>
+</html>
